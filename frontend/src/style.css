@@ -1,0 +1,405 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==================== BASE ==================== */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code, pre { font-family: 'JetBrains Mono', monospace; }
+h1, h2, h3, h4, h5, h6 { font-family: 'Inter', sans-serif; }
+
+/* ==================== DARK THEME (default) ==================== */
+@layer base {
+  :root,
+  html.dark {
+    --background: 222 47% 5%;
+    --foreground: 213 31% 91%;
+    --card: 222 47% 8%;
+    --card-foreground: 213 31% 91%;
+    --popover: 222 47% 8%;
+    --popover-foreground: 213 31% 91%;
+    --primary: 239 84% 67%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 222 40% 13%;
+    --secondary-foreground: 213 31% 91%;
+    --muted: 222 40% 13%;
+    --muted-foreground: 215 20% 55%;
+    --accent: 263 70% 60%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 222 40% 16%;
+    --input: 222 40% 13%;
+    --ring: 239 84% 67%;
+    --radius: 0.75rem;
+    --sidebar-width: 240px;
+
+    /* Dark semantic surface tokens */
+    --surface-1: 222 47% 6%;
+    --surface-2: 222 47% 8%;
+    --surface-3: 222 40% 10%;
+    --surface-4: 222 40% 13%;
+    --border-subtle: 222 40% 12%;
+    --border-default: 222 40% 16%;
+    --text-primary: 213 31% 93%;
+    --text-secondary: 213 31% 78%;
+    --text-muted: 215 20% 50%;
+    --text-faint: 215 20% 38%;
+
+    /* Dark status colors */
+    --status-success-bg: rgba(34,197,94,0.15);
+    --status-success-text: #4ade80;
+    --status-success-border: rgba(34,197,94,0.25);
+    --status-info-bg: rgba(99,102,241,0.15);
+    --status-info-text: #a5b4fc;
+    --status-info-border: rgba(99,102,241,0.25);
+    --status-danger-bg: rgba(239,68,68,0.15);
+    --status-danger-text: #f87171;
+    --status-danger-border: rgba(239,68,68,0.25);
+
+    /* Shadow */
+    --shadow-card: 0 4px 24px rgba(0,0,0,0.4);
+    --shadow-hover: 0 8px 32px rgba(0,0,0,0.5);
+
+    /* Scrollbar */
+    --scrollbar-thumb: hsl(222 40% 18%);
+    --scrollbar-track: hsl(222 47% 5%);
+  }
+}
+
+/* ==================== LIGHT THEME ==================== */
+@layer base {
+  html.light {
+    --background: 220 20% 97%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --primary: 239 84% 60%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 14% 93%;
+    --secondary-foreground: 222 47% 11%;
+    --muted: 220 14% 93%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 263 70% 55%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 87%;
+    --input: 220 13% 91%;
+    --ring: 239 84% 60%;
+
+    /* Light semantic surface tokens */
+    --surface-1: 220 20% 96%;
+    --surface-2: 0 0% 100%;
+    --surface-3: 220 20% 98%;
+    --surface-4: 220 14% 93%;
+    --border-subtle: 220 13% 91%;
+    --border-default: 220 13% 87%;
+    --text-primary: 222 47% 11%;
+    --text-secondary: 222 30% 28%;
+    --text-muted: 215 16% 47%;
+    --text-faint: 215 16% 63%;
+
+    /* Light status colors (darker for contrast on white) */
+    --status-success-bg: rgba(22,163,74,0.1);
+    --status-success-text: #15803d;
+    --status-success-border: rgba(22,163,74,0.25);
+    --status-info-bg: rgba(99,102,241,0.1);
+    --status-info-text: #4f46e5;
+    --status-info-border: rgba(99,102,241,0.22);
+    --status-danger-bg: rgba(220,38,38,0.08);
+    --status-danger-text: #dc2626;
+    --status-danger-border: rgba(220,38,38,0.2);
+
+    /* Shadow */
+    --shadow-card: 0 2px 12px rgba(0,0,0,0.07);
+    --shadow-hover: 0 6px 24px rgba(0,0,0,0.12);
+
+    /* Scrollbar */
+    --scrollbar-thumb: hsl(220 13% 82%);
+    --scrollbar-track: hsl(220 20% 97%);
+  }
+}
+
+/* ==================== BASE LAYER ==================== */
+@layer base {
+  * { @apply border-border; box-sizing: border-box; }
+  html { transition: background-color 0.3s ease, color 0.3s ease; }
+  body { @apply bg-background text-foreground; transition: background-color 0.3s ease, color 0.3s ease; }
+
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--muted-foreground)); }
+}
+
+/* ==================== GLASS UTILITIES ==================== */
+@layer utilities {
+  html.dark .glass {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+  html.light .glass {
+    background: rgba(255,255,255,0.65);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(0,0,0,0.07);
+  }
+
+  .gradient-primary { background: linear-gradient(135deg, hsl(239 84% 67%), hsl(263 70% 60%)); }
+
+  html.dark .gradient-text {
+    background: linear-gradient(135deg, hsl(239 84% 75%), hsl(263 70% 70%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  html.light .gradient-text {
+    background: linear-gradient(135deg, hsl(239 84% 58%), hsl(263 70% 52%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .glow-primary { box-shadow: 0 0 20px rgba(99,102,241,0.35), 0 0 60px rgba(99,102,241,0.12); }
+  html.light .glow-primary { box-shadow: 0 0 16px rgba(99,102,241,0.22), 0 0 40px rgba(99,102,241,0.08); }
+}
+
+/* ==================== ANIMATIONS ==================== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes slideInLeft {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 12px rgba(99,102,241,0.3); }
+  50%       { box-shadow: 0 0 24px rgba(99,102,241,0.6); }
+}
+@keyframes bounce-dot {
+  0%, 80%, 100% { transform: translateY(0); }
+  40%            { transform: translateY(-8px); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes theme-in {
+  from { opacity: 0; transform: scale(0.85) rotate(-15deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.animate-fade-in-up  { animation: fadeInUp 0.4s ease both; }
+.animate-fade-in     { animation: fadeIn 0.3s ease both; }
+.animate-slide-left  { animation: slideInLeft 0.35s ease both; }
+.animate-pulse-glow  { animation: pulse-glow 2s ease-in-out infinite; }
+.animate-spin        { animation: spin 0.75s linear infinite; }
+
+.stagger-1 { animation-delay: 0.05s; }
+.stagger-2 { animation-delay: 0.10s; }
+.stagger-3 { animation-delay: 0.15s; }
+.stagger-4 { animation-delay: 0.20s; }
+
+/* Typing dots */
+.typing-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: hsl(var(--primary));
+  display: inline-block;
+  animation: bounce-dot 1.4s ease infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* ==================== STATUS PILLS (global) ==================== */
+.status-pill {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status-completed {
+  background: var(--status-success-bg);
+  color: var(--status-success-text);
+  border: 1px solid var(--status-success-border);
+}
+.status-processing {
+  background: var(--status-info-bg);
+  color: var(--status-info-text);
+  border: 1px solid var(--status-info-border);
+}
+.status-failed {
+  background: var(--status-danger-bg);
+  color: var(--status-danger-text);
+  border: 1px solid var(--status-danger-border);
+}
+
+/* ==================== DEBUG WRAPPER ==================== */
+[data-debug-wrapper="true"] { display: contents !important; }
+[data-debug-wrapper="true"] > * {
+  margin-left: inherit; margin-right: inherit; margin-top: inherit; margin-bottom: inherit;
+  padding-left: inherit; padding-right: inherit; padding-top: inherit; padding-bottom: inherit;
+  column-gap: inherit; row-gap: inherit; gap: inherit;
+}
+
+/* ================================================================
+   LIGHT THEME — component overrides
+   Uses !important to win against scoped [data-v-xxx] selectors
+   ================================================================ */
+
+/* ── Page shell & main area ── */
+html.light .main-content          { background: hsl(220 20% 96%) !important; }
+html.light .page-wrapper          { background: transparent !important; }
+html.light .page-title            { color: hsl(222 47% 11%) !important; }
+html.light .page-subtitle         { color: hsl(215 16% 47%) !important; }
+html.light .section-title         { color: hsl(222 30% 25%) !important; }
+
+/* ── Stat cards (Dashboard) ── */
+html.light .stat-card             { background: #fff !important; border-color: hsl(220 13% 89%) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.05) !important; }
+html.light .stat-card:hover       { border-color: hsl(239 84% 60% / 0.28) !important; box-shadow: 0 4px 20px rgba(0,0,0,0.1) !important; }
+html.light .stat-label            { color: hsl(215 16% 50%) !important; }
+html.light .stat-value            { color: hsl(222 47% 10%) !important; }
+
+/* ── Content cards (Dashboard) ── */
+html.light .content-card          { background: #fff !important; border-color: hsl(220 13% 89%) !important; }
+html.light .card-header           { border-bottom-color: hsl(220 13% 91%) !important; }
+html.light .card-title            { color: hsl(222 30% 18%) !important; }
+html.light .card-action-link      { color: hsl(239 84% 50%) !important; }
+html.light .doc-item              { background: hsl(220 20% 97%) !important; border-color: hsl(220 13% 91%) !important; }
+html.light .doc-item:hover        { border-color: hsl(239 84% 60% / 0.22) !important; }
+html.light .doc-name              { color: hsl(222 30% 20%) !important; }
+html.light .doc-date              { color: hsl(215 16% 54%) !important; }
+html.light .quick-action          { background: hsl(220 20% 97%) !important; border-color: hsl(220 13% 91%) !important; }
+html.light .quick-action:hover    { background: hsl(220 14% 94%) !important; border-color: hsl(239 84% 60% / 0.22) !important; }
+html.light .qa-title              { color: hsl(222 30% 18%) !important; }
+html.light .qa-desc               { color: hsl(215 16% 50%) !important; }
+html.light .qa-arrow              { color: hsl(215 16% 60%) !important; }
+
+/* ── Chat sidebar ── */
+html.light .chat-sidebar          { background: #fff !important; border-right-color: hsl(220 13% 90%) !important; }
+html.light .chat-sidebar-header   { border-bottom-color: hsl(220 13% 91%) !important; }
+html.light .sidebar-title         { color: hsl(215 16% 55%) !important; }
+html.light .new-chat-btn          { background: hsl(239 84% 60% / 0.07) !important; border-color: hsl(239 84% 60% / 0.28) !important; color: hsl(239 84% 45%) !important; }
+html.light .new-chat-btn:hover    { background: hsl(239 84% 60% / 0.13) !important; }
+html.light .list-empty            { color: hsl(215 16% 58%) !important; }
+html.light .chat-item:hover       { background: hsl(220 14% 94%) !important; }
+html.light .chat-item-active      { background: hsl(239 84% 60% / 0.08) !important; border-color: hsl(239 84% 60% / 0.2) !important; }
+html.light .chat-item-icon        { background: hsl(220 14% 92%) !important; color: hsl(215 16% 52%) !important; }
+html.light .chat-item-active .chat-item-icon { background: hsl(239 84% 60% / 0.15) !important; color: hsl(239 84% 45%) !important; }
+html.light .chat-item-title       { color: hsl(222 30% 22%) !important; }
+html.light .chat-item-active .chat-item-title { color: hsl(239 84% 42%) !important; }
+html.light .chat-item-date        { color: hsl(215 16% 58%) !important; }
+html.light .chat-delete-btn       { color: hsl(215 16% 58%) !important; }
+
+/* ── Chat main area ── */
+html.light .chat-main             { background: hsl(220 20% 96%) !important; }
+html.light .chat-header           { background: #fff !important; border-bottom-color: hsl(220 13% 90%) !important; }
+html.light .chat-header-title     { color: hsl(222 30% 15%) !important; }
+html.light .chat-header-sub       { color: hsl(215 16% 50%) !important; }
+html.light .header-icon-btn       { background: hsl(220 14% 93%) !important; color: hsl(215 16% 48%) !important; }
+html.light .header-icon-btn:hover { background: hsl(220 14% 89%) !important; }
+html.light .messages-area         { background: hsl(220 20% 96%) !important; }
+html.light .messages-center-state { color: hsl(215 16% 55%) !important; }
+html.light .messages-center-state h3 { color: hsl(222 30% 30%) !important; }
+html.light .welcome-icon          { background: hsl(239 84% 60% / 0.08) !important; border-color: hsl(239 84% 60% / 0.18) !important; color: hsl(239 84% 48%) !important; }
+html.light .bubble-ai             { background: #fff !important; border-color: hsl(220 13% 88%) !important; color: hsl(222 30% 18%) !important; }
+html.light .citation-item         { background: hsl(220 14% 94%) !important; }
+html.light .input-area            { background: #fff !important; border-top-color: hsl(220 13% 90%) !important; }
+html.light .input-wrapper         { background: hsl(220 20% 97%) !important; border-color: hsl(220 13% 88%) !important; }
+html.light .input-wrapper:focus-within { border-color: hsl(239 84% 60% / 0.5) !important; box-shadow: 0 0 0 3px hsl(239 84% 60% / 0.1) !important; }
+html.light .chat-input            { color: hsl(222 47% 10%) !important; }
+html.light .send-btn              { background: hsl(220 14% 91%) !important; color: hsl(215 16% 48%) !important; }
+html.light .input-hint            { color: hsl(215 16% 62%) !important; }
+
+/* ── Embeddings ── */
+html.light .search-box            { background: #fff !important; border-color: hsl(220 13% 88%) !important; }
+html.light .search-input          { color: hsl(222 47% 11%) !important; }
+html.light .filter-select         { background: #fff !important; border-color: hsl(220 13% 88%) !important; color: hsl(222 30% 22%) !important; }
+html.light .doc-card              { background: #fff !important; border-color: hsl(220 13% 89%) !important; box-shadow: 0 2px 8px rgba(0,0,0,0.05) !important; }
+html.light .doc-card:hover        { border-color: hsl(239 84% 60% / 0.28) !important; box-shadow: 0 6px 24px rgba(0,0,0,0.1) !important; }
+html.light .doc-type-icon         { background: hsl(239 84% 60% / 0.08) !important; border-color: hsl(239 84% 60% / 0.16) !important; color: hsl(239 84% 45%) !important; }
+html.light .doc-name              { color: hsl(222 30% 15%) !important; }
+html.light .doc-type-label        { color: hsl(215 16% 52%) !important; }
+html.light .doc-divider           { background: hsl(220 13% 91%) !important; }
+html.light .meta-label            { color: hsl(215 16% 52%) !important; }
+html.light .meta-value            { color: hsl(222 30% 25%) !important; }
+html.light .progress-bar          { background: hsl(220 13% 90%) !important; }
+html.light .primary-action        { background: hsl(239 84% 60% / 0.1) !important; color: hsl(239 84% 40%) !important; border-color: hsl(239 84% 60% / 0.2) !important; }
+html.light .primary-action:hover  { background: hsl(239 84% 60% / 0.18) !important; }
+html.light .page-btn              { background: #fff !important; border-color: hsl(220 13% 88%) !important; color: hsl(222 30% 30%) !important; }
+html.light .empty-icon            { background: hsl(220 14% 93%) !important; border-color: hsl(220 13% 88%) !important; color: hsl(215 16% 55%) !important; }
+
+/* ── Ingest ── */
+html.light .upload-card           { background: #fff !important; border-color: hsl(220 13% 89%) !important; }
+html.light .tab-pills             { border-bottom-color: hsl(220 13% 91%) !important; }
+html.light .tab-pill              { color: hsl(215 16% 50%) !important; }
+html.light .tab-pill:hover        { color: hsl(222 30% 22%) !important; }
+html.light .drop-zone             { border-color: hsl(220 13% 83%) !important; }
+html.light .drop-zone:hover       { border-color: hsl(239 84% 60% / 0.4) !important; background: hsl(239 84% 60% / 0.04) !important; }
+html.light .drop-icon             { background: hsl(239 84% 60% / 0.08) !important; border-color: hsl(239 84% 60% / 0.16) !important; color: hsl(239 84% 45%) !important; }
+html.light .drop-title            { color: hsl(222 30% 18%) !important; }
+html.light .drop-desc             { color: hsl(215 16% 50%) !important; }
+html.light .drop-hint             { color: hsl(239 84% 48%) !important; }
+html.light .file-item             { background: hsl(220 20% 97%) !important; border-color: hsl(220 13% 90%) !important; }
+html.light .file-icon             { background: hsl(239 84% 60% / 0.08) !important; color: hsl(239 84% 45%) !important; }
+html.light .file-name             { color: hsl(222 30% 18%) !important; }
+html.light .file-size             { color: hsl(215 16% 54%) !important; }
+html.light .form-input            { background: hsl(220 20% 97%) !important; border-color: hsl(220 13% 88%) !important; color: hsl(222 47% 11%) !important; }
+html.light .form-select           { background: hsl(220 20% 97%) !important; border-color: hsl(220 13% 88%) !important; color: hsl(222 30% 22%) !important; }
+html.light .checkbox-label        { color: hsl(222 30% 30%) !important; }
+html.light .queue-item            { background: #fff !important; border-color: hsl(220 13% 89%) !important; }
+html.light .queue-item:hover      { border-color: hsl(239 84% 60% / 0.18) !important; }
+html.light .queue-item-name       { color: hsl(222 30% 18%) !important; }
+html.light .queue-item-meta       { color: hsl(215 16% 52%) !important; }
+html.light .queue-progress-bar    { background: hsl(220 13% 90%) !important; }
+html.light .queue-delete          { color: hsl(215 16% 52%) !important; }
+
+/* ── Settings ── */
+html.light .settings-card         { background: #fff !important; border-color: hsl(220 13% 89%) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.05) !important; }
+html.light .settings-card:hover   { border-color: hsl(220 13% 84%) !important; }
+html.light .danger-card           { border-color: rgba(220,38,38,0.18) !important; }
+html.light .card-title            { color: hsl(222 30% 15%) !important; }
+html.light .card-subtitle         { color: hsl(215 16% 52%) !important; }
+html.light .danger-title          { color: #dc2626 !important; }
+html.light .form-label            { color: hsl(215 16% 50%) !important; }
+html.light .field-hint            { color: hsl(215 16% 58%) !important; }
+html.light .input-action-btn      { color: hsl(215 16% 52%) !important; }
+html.light .input-action-btn:hover{ color: hsl(222 30% 30%) !important; background: hsl(220 14% 91%) !important; }
+html.light .danger-label          { color: hsl(222 30% 18%) !important; }
+html.light .danger-desc           { color: hsl(215 16% 50%) !important; }
+html.light .loading-state         { color: hsl(215 16% 52%) !important; }
+html.light .spinner-ring          { border-color: hsl(220 13% 85%) !important; border-top-color: hsl(239 84% 55%) !important; }
+
+/* ── Login ── */
+html.light .page-shell            { background: hsl(220 20% 97%) !important; }
+html.light .login-panel           { background: #fff !important; }
+html.light .form-title            { color: hsl(222 47% 10%) !important; }
+html.light .form-subtitle         { color: hsl(215 16% 48%) !important; }
+html.light .field-input           { background: hsl(220 20% 98%) !important; border-color: hsl(220 13% 86%) !important; color: hsl(222 47% 10%) !important; }
+html.light .field-label           { color: hsl(215 16% 45%) !important; }
+html.light .hero-panel            { background: linear-gradient(135deg, hsl(222 30% 96%), hsl(239 40% 94%)) !important; border-left-color: hsl(220 13% 88%) !important; }
+html.light .hero-title            { color: hsl(222 47% 10%) !important; background: linear-gradient(135deg, hsl(222 47% 10%), hsl(239 84% 45%)) !important; -webkit-background-clip: text !important; -webkit-text-fill-color: transparent !important; background-clip: text !important; }
+html.light .hero-desc             { color: hsl(215 16% 48%) !important; }
+html.light .hero-grid             { background-image: linear-gradient(hsl(239 50% 50% / 0.04) 1px, transparent 1px), linear-gradient(90deg, hsl(239 50% 50% / 0.04) 1px, transparent 1px) !important; }
+html.light .feature-item          { color: hsl(222 30% 30%) !important; }
+html.light .toggle-mode           { color: hsl(215 16% 50%) !important; }
+html.light .link-muted            { color: hsl(239 84% 50%) !important; }
+html.light .checkbox-label        { color: hsl(215 16% 52%) !important; }
+html.light .brand-name            { color: hsl(222 47% 10%) !important; }

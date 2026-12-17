@@ -1,0 +1,51 @@
+from app.services.llm.catalog import (
+    EMBEDDING_CATALOG,
+    PROVIDER_CATALOG,
+    canonical_provider,
+    default_models_config,
+    get_embedding_dimension,
+    infer_embedding_provider_from_model,
+    infer_provider_from_model,
+    normalize_api_keys,
+    normalize_models_config,
+    resolve_chat_llm_config,
+    resolve_embedding_config,
+)
+from app.services.llm.client import (
+    OllamaEmbeddings,
+    generate_response,
+    get_chat_model,
+    get_embeddings_model,
+    stream_response,
+)
+from app.services.llm.vector_store import (
+    add_documents,
+    delete_vectors,
+    get_collection_name,
+    get_vector_store,
+    search_similar,
+)
+
+__all__ = [
+    "EMBEDDING_CATALOG",
+    "PROVIDER_CATALOG",
+    "canonical_provider",
+    "default_models_config",
+    "get_embedding_dimension",
+    "infer_embedding_provider_from_model",
+    "infer_provider_from_model",
+    "normalize_api_keys",
+    "normalize_models_config",
+    "resolve_chat_llm_config",
+    "resolve_embedding_config",
+    "OllamaEmbeddings",
+    "generate_response",
+    "get_chat_model",
+    "get_embeddings_model",
+    "stream_response",
+    "add_documents",
+    "delete_vectors",
+    "get_collection_name",
+    "get_vector_store",
+    "search_similar",
+]

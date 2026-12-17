@@ -1,0 +1,148 @@
+{
+  "design_system": {
+    "typography": {
+      "font_family": {
+        "headings": "JetBrains Mono, monospace",
+        "body": "Manrope, sans-serif",
+        "code": "JetBrains Mono, monospace"
+      },
+      "weights": {
+        "light": 300,
+        "regular": 400,
+        "medium": 500,
+        "bold": 700
+      },
+      "sizes": {
+        "h1": "text-4xl md:text-5xl tracking-tight",
+        "h2": "text-3xl tracking-tight",
+        "h3": "text-2xl tracking-tight",
+        "body": "text-base leading-relaxed",
+        "small": "text-sm leading-normal",
+        "tiny": "text-xs tracking-wide uppercase"
+      }
+    },
+    "colors": {
+      "palette": {
+        "primary": {
+          "DEFAULT": "#0F172A",
+          "foreground": "#F8FAFC"
+        },
+        "secondary": {
+          "DEFAULT": "#F1F5F9",
+          "foreground": "#0F172A"
+        },
+        "accent": {
+          "DEFAULT": "#2563EB",
+          "foreground": "#FFFFFF"
+        },
+        "background": "#FFFFFF",
+        "surface": "#F8FAFC",
+        "border": "#E2E8F0",
+        "muted": "#64748B",
+        "success": "#10B981",
+        "warning": "#F59E0B",
+        "error": "#EF4444"
+      },
+      "archetype": "Swiss & High-Contrast",
+      "rules": [
+        "No gradients for backgrounds. Use solid colors or subtle noise textures.",
+        "Text must meet APCA contrast standards.",
+        "Interactive elements must have clear hover states (darker/lighter)."
+      ]
+    },
+    "spacing": {
+      "scale": "Tailwind default",
+      "philosophy": "Generous. Use p-6 or p-8 for containers. Gap-6 for grids.",
+      "container_padding": "p-6 md:p-8 lg:p-12"
+    },
+    "visual_enhancers": {
+      "radius": "rounded-sm",
+      "shadows": {
+        "card": "shadow-sm hover:shadow-md transition-shadow",
+        "dropdown": "shadow-lg border border-border",
+        "none": "shadow-none"
+      },
+      "borders": "border border-border",
+      "glassmorphism": "backdrop-blur-md bg-white/80 border-b border-white/20"
+    }
+  },
+  "components": {
+    "buttons": {
+      "style": "sharp or slightly rounded (rounded-sm)",
+      "variants": {
+        "primary": "bg-primary text-primary-foreground hover:bg-primary/90",
+        "secondary": "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        "outline": "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+        "ghost": "hover:bg-accent hover:text-accent-foreground"
+      }
+    },
+    "cards": {
+      "style": "bg-card text-card-foreground border border-border shadow-sm rounded-sm p-6",
+      "hover": "hover:border-accent/50 transition-colors"
+    },
+    "inputs": {
+      "style": "rounded-sm border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+    },
+    "sidebar": {
+      "style": "bg-surface border-r border-border h-screen w-64 flex flex-col",
+      "item": "flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-sm hover:bg-accent hover:text-accent-foreground transition-colors"
+    }
+  },
+  "layouts": {
+    "dashboard": {
+      "structure": "flex h-screen overflow-hidden",
+      "sidebar": "w-64 flex-shrink-0 hidden md:block",
+      "main": "flex-1 flex flex-col overflow-y-auto bg-background",
+      "grid": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6"
+    },
+    "chat": {
+      "structure": "flex flex-col h-full",
+      "messages_area": "flex-1 overflow-y-auto p-4 space-y-6",
+      "input_area": "border-t border-border p-4 bg-background",
+      "message_bubble": {
+        "user": "bg-primary text-primary-foreground ml-auto max-w-[80%] rounded-lg rounded-tr-none p-4",
+        "assistant": "bg-secondary text-secondary-foreground mr-auto max-w-[80%] rounded-lg rounded-tl-none p-4 border border-border"
+      }
+    }
+  },
+  "assets": {
+    "images": {
+      "avatars": [
+        "https://images.unsplash.com/photo-1576558656222-ba66febe3dec?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "https://images.unsplash.com/photo-1655249481446-25d575f1c054?crop=entropy&cs=srgb&fm=jpg&q=85"
+      ],
+      "backgrounds": [
+        "https://images.unsplash.com/photo-1716363013751-78dc48b0403d?crop=entropy&cs=srgb&fm=jpg&q=85",
+        "https://images.unsplash.com/photo-1520073220816-469094c16514?crop=entropy&cs=srgb&fm=jpg&q=85"
+      ]
+    },
+    "icons": "lucide-react"
+  },
+  "instructions_to_main_agent": {
+    "general": [
+      "Use 'JetBrains Mono' for all headings and code blocks to give a technical, data-driven feel.",
+      "Use 'Manrope' for body text for high readability.",
+      "Implement a 'Swiss Style' layout: strong grids, high contrast, minimal decoration.",
+      "Ensure all interactive elements have a 'data-testid' attribute.",
+      "Use 'sonner' for toast notifications.",
+      "Use 'lucide-react' for icons.",
+      "Do not use gradients for backgrounds; use solid colors or subtle noise.",
+      "Ensure the dashboard is responsive (mobile-first)."
+    ],
+    "pages": {
+      "login": "Use a split layout. Left side: Login form (clean, minimal). Right side: Abstract geometric background image with a dark overlay and a quote or branding.",
+      "dashboard": "Sidebar navigation on the left. Top header for search/profile. Main content area with a 'Bento' grid layout for widgets.",
+      "ingestion": "Tabbed interface (PDF, GitHub, Website). Use large drop zones for files. Clear status indicators for ingestion progress.",
+      "chat": "Central chat interface. Messages should be distinct. Assistant messages must show citations clearly (e.g., 'Source: [Doc Name]'). Use a right sidebar or expandable panel for source details.",
+      "embeddings": "Table view of all sources. Columns: Type, Name, Date, Status, Actions (Delete). Use badges for status."
+    }
+  },
+  "universal_guidelines": [
+    "Avoid 'AI slop' aesthetic (generic centered layouts, gradients).",
+    "Create depth through z-index and subtle shadows.",
+    "Micro-animations for all interactions (hover, focus, active).",
+    "Use 2-3x more spacing than typical.",
+    "Never use AI emojis (🤖, 🧠) as icons.",
+    "Use named exports for components, default exports for pages."
+  ]
+}
