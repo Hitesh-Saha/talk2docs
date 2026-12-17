@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from typing import Any
 from uuid import uuid4
 
-from sqlalchemy.orm import Session as DBSession
+from sqlalchemy.orm import Session as DBSession, joinedload
 
 from app.core.socket import get_user_from_socket_cookies, sio
 from app.db.database import SessionLocal
@@ -204,6 +204,11 @@ def _msg_dict(msg: Chat) -> dict:
     }
 
 
+async def _emit_status(sid: str, label: str) -> None:
+    """Emit a lightweight current status label while waiting for the first token."""
+    await sio.emit("message_status", {"label": label}, to=sid)
+
+
 @sio.on("send_message")
 async def handle_send_message(sid: str, data: dict[str, Any]) -> None:
     """Handle `send_message` by persisting the prompt, running RAG, and streaming the reply.
@@ -261,22 +266,30 @@ async def handle_send_message(sid: str, data: dict[str, Any]) -> None:
         db.refresh(user_msg)
         await sio.emit("message_saved", _msg_dict(user_msg), to=sid)
 
-        user = db.query(User).filter(User.id == user_id).first()
+        turn_started_at = time.perf_counter()
+
+        user = (
+            db.query(User)
+            .options(joinedload(User.profile))
+            .filter(User.id == user_id)
+            .first()
+        )
         profile = user.profile if user else None
 
-        history_rows = (
-            db.query(Chat)
-            .filter(Chat.session_id == session_id)
-            .order_by(Chat.created_at.asc())
-            .limit(20)
-            .all()
+        history_rows = list(
+            reversed(
+                db.query(Chat)
+                .filter(Chat.session_id == session_id)
+                .order_by(Chat.created_at.desc())
+                .limit(12)
+                .all()
+            )
         )
         conversation_history = [
             {"role": row.role, "content": row.content}
             for row in history_rows
         ]
 
-        turn_started_at = time.perf_counter()
         scoped_doc_ids: list[str] | None = None
         should_run_rag = not _should_skip_rag(message_content)
         if should_run_rag and requested_doc_ids:
@@ -301,6 +314,12 @@ async def handle_send_message(sid: str, data: dict[str, Any]) -> None:
             )
 
         if has_completed_docs:
+            await _emit_status(
+                sid,
+                f"Searching {len(scoped_doc_ids)} scoped source(s)…"
+                if scoped_doc_ids
+                else "Searching documents…",
+            )
             try:
                 embedding_provider, embedding_model, embedding_api_key, _ = resolve_embedding_config(profile)
                 search_results = await search_similar(
@@ -308,7 +327,7 @@ async def handle_send_message(sid: str, data: dict[str, Any]) -> None:
                     message_content,
                     embedding_api_key,
                     qdrant_client,
-                    k=5,
+                    k=4,
                     embedding_provider=embedding_provider,
                     embedding_model=embedding_model,
                     doc_ids=scoped_doc_ids,
@@ -346,6 +365,7 @@ async def handle_send_message(sid: str, data: dict[str, Any]) -> None:
                 provider_override=provider_override,
                 model_override=model_override,
             )
+            await _emit_status(sid, f"Generating response with {model}…")
             async for chunk in stream_response(
                 messages=conversation_history,
                 api_key=chat_api_key,

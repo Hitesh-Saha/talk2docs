@@ -32,6 +32,7 @@ let socket: Socket | null = null
 const connected        = ref(false)
 const streaming        = ref(false)
 const streamingContent = ref('')
+const statusMessage    = ref('')
 
 // Callbacks stored at module level so they survive component re-mounts
 const _callbacks = {
@@ -66,6 +67,7 @@ function getOrCreateSocket(): Socket {
   socket.on('disconnect', (reason) => {
     connected.value = false
     streaming.value = false
+    statusMessage.value = ''
     console.info('[socket] disconnected:', reason)
   })
 
@@ -78,8 +80,15 @@ function getOrCreateSocket(): Socket {
     _callbacks.onMessageSaved?.(msg)
   })
 
+  socket.on('message_status', (data: { label?: string }) => {
+    if (data?.label) {
+      statusMessage.value = data.label
+    }
+  })
+
   socket.on('message_chunk', (data: { chunk: string }) => {
     streaming.value = true
+    statusMessage.value = ''
     streamingContent.value += data.chunk
     _callbacks.onChunk?.(data.chunk)
   })
@@ -87,12 +96,14 @@ function getOrCreateSocket(): Socket {
   socket.on('message_done', (msg: Message) => {
     streaming.value = false
     streamingContent.value = ''
+    statusMessage.value = ''
     _callbacks.onDone?.(msg)
   })
 
   socket.on('message_error', (data: { message: string }) => {
     streaming.value = false
     streamingContent.value = ''
+    statusMessage.value = ''
     _callbacks.onError?.(data.message)
   })
 
@@ -114,6 +125,7 @@ export function useSocketChat() {
   ): void {
     streaming.value = true
     streamingContent.value = ''
+    statusMessage.value = 'Thinking…'
     sock.emit('send_message', {
       session_id: sessionId,
       message: content,
@@ -133,6 +145,7 @@ export function useSocketChat() {
     connected:        readonly(connected),
     streaming:        readonly(streaming),
     streamingContent: readonly(streamingContent),
+    statusMessage:    readonly(statusMessage),
     sendMessage,
     onMessageSaved,
     onChunk,

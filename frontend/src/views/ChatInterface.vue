@@ -51,6 +51,7 @@
         :is-loading-messages="isLoadingMessages"
         :is-typing="isTyping"
         :streaming-content="streamingContent"
+        :status-message="statusMessage"
         :active-chat-id="activeChatId"
         :user-name="userData?.name"
         :disabled="!connected || createChatMutation.isPending.value"
@@ -188,6 +189,7 @@ const activeChat = computed(() => chatHistory.value.find((c) => c.id === activeC
 const {
   connected,
   streamingContent,
+  statusMessage,
   sendMessage: socketSend,
   onMessageSaved,
   onChunk,

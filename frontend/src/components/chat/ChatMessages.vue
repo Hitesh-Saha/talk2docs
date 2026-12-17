@@ -18,6 +18,7 @@ import {
 import BrandLogo from '@/components/common/BrandLogo.vue'
 import CitationDrawer from '@/components/chat/CitationDrawer.vue'
 import MarkdownRenderer from '@/components/chat/MarkdownRenderer.vue'
+import ResponseTrace from '@/components/chat/ResponseTrace.vue'
 import type { Citation, Message } from '@/types'
 
 const props = defineProps<{
@@ -26,6 +27,7 @@ const props = defineProps<{
   isLoadingMessages: boolean
   isTyping: boolean
   streamingContent: string
+  statusMessage?: string
   activeChatId: string | null
   userName?: string
   disabled?: boolean
@@ -268,16 +270,26 @@ onMounted(() => {
           <MarkdownRenderer v-if="message.role === 'assistant'" :content="message.content" />
           <p v-else class="whitespace-pre-wrap leading-relaxed">{{ message.content }}</p>
 
-          <!-- Assistant Actions -->
+          <!-- Assistant Actions & Traceability -->
           <div
             v-if="message.role === 'assistant' && message.content"
-            class="mt-2.5 flex items-center justify-end"
+            class="mt-2.5 flex flex-wrap items-start justify-between gap-2"
           >
+            <div class="min-w-0 flex-1">
+              <ResponseTrace
+                :latency-ms="message.latency_ms"
+                :prompt-tokens="message.prompt_tokens"
+                :completion-tokens="message.completion_tokens"
+                :total-tokens="message.total_tokens"
+                :model="message.model"
+              />
+            </div>
+
             <button
               type="button"
               @click="copyAnswer(message)"
               :aria-label="copiedMessageId === message.id ? 'Copied response' : 'Copy response'"
-              class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer"
+              class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors cursor-pointer shrink-0"
               :class="
                 copiedMessageId === message.id
                   ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10'
@@ -360,11 +372,11 @@ onMounted(() => {
             :content="streamingContent"
             streaming
           />
-          <div v-else class="flex gap-1 items-center py-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce" style="animation-delay: 0.1s" />
-            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce" style="animation-delay: 0.2s" />
-            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce" style="animation-delay: 0.3s" />
-          </div>
+          <ResponseTrace
+            v-else
+            live
+            :status-message="statusMessage"
+          />
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+from functools import lru_cache
 from typing import Any, AsyncGenerator, Dict, List
 
 import httpx
@@ -18,17 +19,17 @@ class OllamaEmbeddings(Embeddings):
     def __init__(self, model: str = "nomic-embed-text", base_url: str = "http://localhost:11434") -> None:
         self.model = model
         self.base_url = (base_url or "http://localhost:11434").rstrip("/")
+        self._client = httpx.Client(timeout=60.0)
 
     def _embed(self, texts: List[str]) -> List[List[float]]:
         if not texts:
             return []
-        with httpx.Client(timeout=60.0) as client:
-            resp = client.post(
-                f"{self.base_url}/api/embed",
-                json={"model": self.model, "input": texts},
-            )
-            resp.raise_for_status()
-            return resp.json()["embeddings"]
+        resp = self._client.post(
+            f"{self.base_url}/api/embed",
+            json={"model": self.model, "input": texts},
+        )
+        resp.raise_for_status()
+        return resp.json()["embeddings"]
 
     def embed_documents(self, texts: List[str]) -> List[List[float]]:
         return self._embed(texts)
@@ -37,29 +38,63 @@ class OllamaEmbeddings(Embeddings):
         return self._embed([text])[0]
 
 
+@lru_cache(maxsize=32)
+def _cached_embeddings_model(api_key: str, provider: str, model: str) -> Embeddings:
+    if provider == "openai":
+        return OpenAIEmbeddings(model=model, api_key=api_key)
+    if provider == "ollama":
+        return OllamaEmbeddings(
+            model=model,
+            base_url=api_key or "http://localhost:11434",
+        )
+    return GoogleGenerativeAIEmbeddings(
+        model=model,
+        google_api_key=api_key,
+        output_dimensionality=768,
+    )
+
+
 def get_embeddings_model(
     api_key: str,
     provider: str,
     model: str | None = None,
 ) -> Embeddings:
-    """Instantiate the LangChain embeddings model for the configured provider and model."""
+    """Instantiate or reuse the cached LangChain embeddings model for the given config."""
     resolved_provider = canonical_provider(provider)
     resolved_model = (model or "").strip()
     if not resolved_model:
         raise ValueError("Embedding model must be configured in Settings.")
+    return _cached_embeddings_model(api_key, resolved_provider, resolved_model)
 
-    if resolved_provider == "openai":
-        return OpenAIEmbeddings(model=resolved_model, api_key=api_key)
-    if resolved_provider == "ollama":
-        return OllamaEmbeddings(
-            model=resolved_model,
-            base_url=api_key or "http://localhost:11434",
+
+@lru_cache(maxsize=32)
+def _cached_chat_model(
+    api_key: str,
+    provider: str,
+    model: str,
+) -> ChatGoogleGenerativeAI | ChatOpenAI | ChatAnthropic:
+    if provider == "openai":
+        return ChatOpenAI(
+            model=model,
+            api_key=api_key,
+            temperature=0.7,
+            stream_usage=True,
         )
-    return GoogleGenerativeAIEmbeddings(
-        model=resolved_model,
-        google_api_key=api_key,
-        output_dimensionality=768,
-    )
+    if provider == "anthropic":
+        return ChatAnthropic(model=model, api_key=api_key, temperature=0.7)
+
+    google_kwargs: Dict[str, Any] = {
+        "model": model,
+        "google_api_key": api_key,
+        "temperature": 0.7,
+    }
+    if (
+        model.lower().startswith(("gemini-4", "gemini-3.8", "gemini-3-"))
+        and "flash-lite" not in model.lower()
+    ):
+        google_kwargs["thinking_level"] = "low"
+
+    return ChatGoogleGenerativeAI(**google_kwargs)
 
 
 def get_chat_model(
@@ -67,34 +102,12 @@ def get_chat_model(
     provider: str,
     model: str | None = None,
 ) -> ChatGoogleGenerativeAI | ChatOpenAI | ChatAnthropic:
-    """Instantiate the LangChain chat model for the configured provider and model."""
+    """Instantiate or reuse the cached LangChain chat model for the given config."""
     resolved_provider = canonical_provider(provider)
     resolved_model = (model or "").strip()
     if not resolved_model:
         raise ValueError("Chat model must be configured in Settings.")
-
-    if resolved_provider == "openai":
-        return ChatOpenAI(
-            model=resolved_model,
-            api_key=api_key,
-            temperature=0.7,
-            stream_usage=True,
-        )
-    if resolved_provider == "anthropic":
-        return ChatAnthropic(model=resolved_model, api_key=api_key, temperature=0.7)
-
-    google_kwargs: Dict[str, Any] = {
-        "model": resolved_model,
-        "google_api_key": api_key,
-        "temperature": 0.7,
-    }
-    if (
-        resolved_model.lower().startswith(("gemini-4", "gemini-3.8", "gemini-3-"))
-        and "flash-lite" not in resolved_model.lower()
-    ):
-        google_kwargs["thinking_level"] = "low"
-
-    return ChatGoogleGenerativeAI(**google_kwargs)
+    return _cached_chat_model(api_key, resolved_provider, resolved_model)
 
 
 def _extract_text(content: Any) -> str:

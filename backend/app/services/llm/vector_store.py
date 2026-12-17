@@ -177,19 +177,13 @@ async def search_similar(
     query: str,
     api_key: str,
     qdrant_client: QdrantClient,
-    k: int = 5,
+    k: int = 4,
     embedding_provider: str = "google",
     embedding_model: str | None = None,
     doc_ids: List[str] | None = None,
 ) -> List[Dict[str, Any]]:
     """Search for similar chunks in the active embedding collection, optionally scoped to `doc_ids`."""
     collection_name = get_collection_name(user_id, embedding_provider, embedding_model)
-    try:
-        info = qdrant_client.get_collection(collection_name)
-        if not info.points_count:
-            return []
-    except Exception:
-        return []
 
     cleaned_doc_ids = list(dict.fromkeys(str(doc_id).strip() for doc_id in (doc_ids or []) if str(doc_id).strip()))
     query_filter = (
@@ -213,11 +207,14 @@ async def search_similar(
         collection_name=collection_name,
         embedding=embeddings,
     )
-    results = await vector_store.asimilarity_search_with_score(
-        query=query,
-        k=k * 2,
-        filter=query_filter,
-    )
+    try:
+        results = await vector_store.asimilarity_search_with_score(
+            query=query,
+            k=k * 2,
+            filter=query_filter,
+        )
+    except Exception:
+        return []
     unique_results: List[Dict[str, Any]] = []
     seen_chunks: set[tuple[str, str]] = set()
 
